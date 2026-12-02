@@ -12,31 +12,21 @@
  * }
  */
 
-function maxLevelSum(root: TreeNode | null): number {
-  let answer: number = 0;
-  let max: number = -Infinity;
-  let level: number = 1;
+function deleteNode(root: TreeNode | null, key: number): TreeNode | null {
+  if (root === null) return null;
 
-  let next: TreeNode[] = [root];
+  if (root.val > key) root.left = deleteNode(root.left, key);
+  else if (root.val < key) root.right = deleteNode(root.right, key);
+  else {
+    if (root.left === null) return root.right;
+    if (root.right === null) return root.left;
 
-  while (next.length) {
-    const children: TreeNode[] = [];
-    let sum: number = 0;
+    let successor: TreeNode = root.right;
+    while (successor.left) successor = successor.left;
 
-    for (const node of next) {
-      sum += node.val;
-      if (node.left) children.push(node.left);
-      if (node.right) children.push(node.right);
-    }
-
-    if (sum > max) {
-      max = sum;
-      answer = level;
-    }
-    next = children;
-
-    level++;
+    root.val = successor.val;
+    root.right = deleteNode(root.right, key);
   }
 
-  return answer;
+  return root;
 }
