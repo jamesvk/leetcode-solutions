@@ -1,23 +1,25 @@
-function findCircleNum(isConnected: number[][]): number {
-  let provinces: number = 0;
-  const set = new Set<number>();
+function minReorder(n: number, connections: number[][]): number {
+  const graph: [number, number][][] = Array.from({ length: n }, () => []);
 
-  function helper(city: number) {
-    for (let next = 0; next < isConnected.length; next++) {
-      if (isConnected[city][next] === 1 && !set.has(next)) {
-        set.add(next);
-        helper(next);
+  for (const [a, b] of connections) {
+    graph[a].push([b, 1]);
+    graph[b].push([a, 0]);
+  }
+
+  const visited = new Set<number>();
+  let flipped = 0;
+
+  function dfs(city: number): void {
+    visited.add(city);
+
+    for (const [next, cost] of graph[city]) {
+      if (!visited.has(next)) {
+        flipped += cost;
+        dfs(next);
       }
     }
   }
 
-  for (let i = 0; i < isConnected.length; i++) {
-    if (!set.has(i)) {
-      provinces++;
-      set.add(i);
-      helper(i);
-    }
-  }
-
-  return provinces;
+  dfs(0);
+  return flipped;
 }
